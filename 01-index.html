@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050b19">
+  <title>AY-01 | Yapay Zekâ</title>
+  <link rel="stylesheet" href="02-style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">AY<span>-01</span></div>
+    <select id="language" aria-label="Language">
+      <option value="tr">Türkçe</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="orb"></div>
+      <p class="eyebrow">ARTIFICIAL INTELLIGENCE</p>
+      <h1>AY-01</h1>
+      <p id="subtitle">Sınırların ötesinde yapay zekâ.</p>
+      <span class="status"><i></i><span id="statusText">Arayüz hazır · Demo modu</span></span>
+    </section>
+
+    <section class="features">
+      <article class="feature">
+        <div class="feature-icon">⌕</div>
+        <h2 id="research">Araştırma</h2>
+        <p id="researchDesc">Bilgi ve keşif merkezi</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">⌘</div>
+        <h2 id="coding">Kodlama</h2>
+        <p id="codingDesc">Yazılım geliştirme alanı</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">◈</div>
+        <h2 id="visual">Görsel analiz</h2>
+        <p id="visualDesc">Görselleri inceleme alanı</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">▤</div>
+        <h2 id="documents">Belgeler</h2>
+        <p id="documentsDesc">Belge çalışma merkezi</p>
+      </article>
+    </section>
+
+    <section class="chat-panel">
+      <div class="chat-header">
+        <div>
+          <strong id="chatTitle">AY-01 Sohbet</strong>
+          <small id="chatSubtitle">Kişisel demo asistanın</small>
+        </div>
+        <button id="clearBtn" class="secondary">Temizle</button>
+      </div>
+
+      <div id="messages" class="messages" aria-live="polite"></div>
+
+      <form id="chatForm" class="input-area">
+        <input id="userInput" type="text"
+          placeholder="AY-01'e mesajını yaz..."
+          autocomplete="off" maxlength="2000">
+        <button id="sendBtn" type="submit">Gönder</button>
+      </form>
+      <p class="notice" id="notice">
+        Demo sürümü: Yanıtlar örnektir, gerçek yapay zekâ bağlantısı yoktur.
+      </p>
+    </section>
+  </main>
+
+  <footer>AY-01 © 2026 · YAPAY ZEKÂ PROJESİ · v1.0</footer>
+
+  <script src="04-memory.js"></script>
+  <script src="03-script.js"></script>
+</body>
+</html>
