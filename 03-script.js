@@ -135,4 +135,5 @@ function updateLanguage() {
 
 $("language").value = language;
 updateLanguage();
+$("language").addEventListener("change", changeLanguage);
 renderHistory();
