@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AY-01 | AI Test</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #071426;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    main {
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 22px;
+      background: #10243e;
+      border: 1px solid #1764a5;
+      border-radius: 18px;
+    }
+    h1 { color: #36aaff; }
+    button, input {
+      padding: 13px;
+      border-radius: 9px;
+      border: 1px solid #278bd5;
+      font-size: 16px;
+    }
+    button {
+      background: #087aca;
+      color: white;
+      cursor: pointer;
+    }
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 10px 0;
+      background: #071426;
+      color: white;
+    }
+    #messages {
+      min-height: 180px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 12px;
+      background: #071426;
+      border-radius: 10px;
+    }
+    .msg {
+      padding: 10px;
+      margin: 9px 0;
+      border-radius: 9px;
+      white-space: pre-wrap;
+    }
+    .user { background: #124d7a; }
+    .ai { background: #183653; }
+    #status { color: #65c5ff; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>AY-01</h1>
+  <p>Yapay zekâ bağlantı testi</p>
+
+  <p id="status">Model henüz yüklenmedi.</p>
+  <button id="loadBtn">Yapay zekâyı başlat</button>
+
+  <hr>
+
+  <div id="messages"></div>
+
+  <form id="chatForm">
+    <input id="userInput" placeholder="AY-01'e mesaj yaz..." autocomplete="off">
+    <button id="sendBtn" disabled>Gönder</button>
+  </form>
+</main>
+
+<script type="module">
+  import { CreateMLCEngine }
+    from "https://esm.run/@mlc-ai/web-llm";
+
+  const MODEL =
+    "Llama-3.2-1B-Instruct-q4f16_1-MLC";
+
+  let engine = null;
+  let history = [];
+
+  const status = document.getElementById("status");
+  const loadBtn = document.getElementById("loadBtn");
+  const sendBtn = document.getElementById("sendBtn");
+  const input = document.getElementById("userInput");
+  const messages = document.getElementById("messages");
+
+  function addMessage(role, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + role;
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  loadBtn.addEventListener("click", async () => {
+    loadBtn.disabled = true;
+    status.textContent = "WebGPU kontrol ediliyor...";
+
+    try {
+      if (!navigator.gpu) {
+        throw new Error("Bu tarayıcıda WebGPU bulunamadı.");
+      }
+
+      status.textContent = "Model indiriliyor ve hazırlanıyor...";
+
+      engine = await CreateMLCEngine(MODEL, {
+        initProgressCallback: (progress) => {
+          status.textContent =
+            progress.text || "Model yükleniyor...";
+        }
+      });
+
+      status.textContent = "AY-01 hazır! Sohbet edebilirsin.";
+      sendBtn.disabled = false;
+      loadBtn.textContent = "Model hazır";
+
+    } catch (error) {
+      status.textContent = "Hata: " + error.message;
+      loadBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("chatForm")
+    .addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const text = input.value.trim();
+      if (!text || !engine) return;
+
+      input.value = "";
+      sendBtn.disabled = true;
+
+      addMessage("user", text);
+      history.push({ role: "user", content: text });
+
+      status.textContent = "AY-01 düşünüyor...";
+
+      try {
+        const result = await engine.chat.completions.create({
+          messages: [
+            {
+              role: "system",
+              content: "Sen AY-01 adlı yardımcı bir yapay zekâsın. Türkçe ve anlaşılır cevap ver."
+            },
+            ...history
+          ],
+          temperature: 0.7,
+          max_tokens: 400
+        });
+
+        const answer =
+          result.choices[0].message.content;
+
+        history.push({
+          role: "assistant",
+          content: answer
+        });
+
+        addMessage("ai", answer);
+        status.textContent = "AY-01 çalışıyor.";
+
+      } catch (error) {
+        status.textContent = "Yanıt hatası: " + error.message;
+      }
+
+      sendBtn.disabled = false;
+    });
+</script>
+</body>
+</html>
